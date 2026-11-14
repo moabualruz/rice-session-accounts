@@ -25,6 +25,8 @@ Model and provider setup (Codex, OpenRouter, local models) belongs to
 
 ## Install, update, remove
 
+The `rice-mods` marketplace is private, so authenticated `gh` or Git access is required.
+
 ```sh
 claude plugin install rice-session-accounts --marketplace moabualruz/rice-mods
 ```
