@@ -22,6 +22,9 @@ selected session inherits that session's environment, including the selected bea
   `CLAUDE_CODE_HOST_CREDS_FILE`, `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`, and
   `CLAUDE_CODE_HOST_AUTH_ENV_VAR`), workload identity federation, an unreadable settings source, or
   a session not signed in with a Claude subscription.
+- Claude Code's built-in guard can protect the authentication header from user-installed mods
+  in Team, Enterprise, or managed sessions. If Claude reports that the header cannot be changed
+  by plugins outside policy, use Claude Code's native `/login` to change accounts.
 - Anthropic requests identify as `claude-cli/<version> (external, cli)`. `session.usage` exposes the
   five-hour and weekly windows Claude Code declares; model-specific usage windows are available
   through `/rice-account usage` and the status entry.

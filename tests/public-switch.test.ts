@@ -53,7 +53,7 @@ const safetyDriver = { plugins: [{ name: 'account-safety-observer', register(on:
   })
 } }] }
 
-function fixture(on: On) {
+function fixture(on: On, protectedHeaderRefusal?: string) {
   const environment = new Map<string, string>([
     ['HOME', '/fixture/public-accounts'], ['USER', 'fixture'], ['CLAUDE_CONFIG_DIR', directory],
     ['CLAUDE_CODE_OAUTH_TOKEN', 'fixture-machine-token'],
@@ -92,6 +92,7 @@ function fixture(on: On) {
   // The SDK's own shapes: `{ deny }` refuses the write, `{ value: undefined }` made it.
   on('env.set', (_host, e) => {
     envWrites.push(e.name)
+    if (protectedHeaderRefusal && e.name === 'ANTHROPIC_CUSTOM_HEADERS') return { deny: protectedHeaderRefusal }
     if (refuseRollback && e.name === 'ANTHROPIC_CUSTOM_HEADERS' && headerToken(e.value) === 'fixture-account-a') return { deny: 'Owned rollback refusal' }
     if (refuseB && e.name === 'ANTHROPIC_CUSTOM_HEADERS' && headerToken(e.value) === 'fixture-account-b') return { deny: 'Owned policy refusal' }
     if (e.value === undefined) environment.delete(e.name); else environment.set(e.name, e.value)
@@ -283,6 +284,19 @@ test('a native environment refusal keeps the previous account and its credential
   expect([...world.environment.entries()].sort()).toEqual(before)
   expect(world.status.at(-1) ?? '').toContain('account-a')
   expect(world.writes).toEqual([])
+})
+
+test('a protected header refusal leaves the machine login confirmed', async ($, on) => {
+  const policy = 'env (managed): ANTHROPIC_CUSTOM_HEADERS is not for plugins outside policy to change'
+  const world = fixture(on, policy)
+  on('command.run', { command: 'usage' }, () => ({ text: 'native machine usage' }))
+  await $.session.start({ cwd: '/fixture/public-accounts', surface: 'terminal', isInteractive: true })
+  const before = [...world.environment.entries()].sort()
+  const result = await $.command.run(command('account-b'))
+  expect(result.text ?? '').toContain(policy)
+  expect(result.text ?? '').not.toContain('Rollback could not restore')
+  expect([...world.environment.entries()].sort()).toEqual(before)
+  expect((await $.command.run({ ...command(''), command: 'usage' })).text ?? '').toBe('native machine usage')
 })
 
 test('a post-environment state failure restores the previous credential and selected report', async ($, on) => {

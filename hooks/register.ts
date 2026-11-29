@@ -711,7 +711,10 @@ async function switchTo($: EngineInterface, name: string, isQuiet = false, expec
         } catch { rollbackProblems.push('account state') }
       }
       for (const [variableName, before] of [...precedingValues.entries()].reverse()) {
-        try { await setManagedChecked($, variableName, before) } catch { rollbackProblems.push(variableName) }
+        try {
+          // A refused write can leave the original value in place.
+          if (await getManaged($, variableName) !== before) await setManagedChecked($, variableName, before)
+        } catch { rollbackProblems.push(variableName) }
       }
       if (timerChanged) {
         try { scheduleExpiry($, previous.mirror.active?.name ?? LOGIN_NAME, await $.clock.now()) } catch { rollbackProblems.push('renewal timer') }
