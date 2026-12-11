@@ -3,8 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'api-standard/manifest.json'), 'utf8'))
 
 assert.equal(manifest.profile.id, 'api-standard/v1')
