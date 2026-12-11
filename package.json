@@ -12,8 +12,9 @@
     "test:keychain": "node scripts/proof-macos-keychain.mjs",
     "test:bash": "node scripts/proof-public-bash.mjs",
     "test:auth": "node scripts/proof-public-auth.mjs && node scripts/proof-public-auth.mjs --baseline-storage && npm run test:bash",
+    "check:api-standard": "node scripts/check-api-standard.mjs",
     "check:dashes": "node scripts/check-dashes.mjs",
-    "check:compat": "npm test && npm run test:plugin && claude plugin validate --strict . && npm run check:dashes && git diff --check && git diff --cached --check",
+    "check:compat": "npm test && npm run test:plugin && claude plugin validate --strict . && npm run check:dashes && npm run check:api-standard && git diff --check && git diff --cached --check",
     "check": "npm run check:compat && npm run typecheck && npm run test:auth",
     "ci": "npm run check"
   }

@@ -2,8 +2,9 @@
   "product": "rice-session-accounts",
   "profile": {
     "id": "api-standard/v1",
-    "version": null,
-    "digest": null
+    "version": "1.0.0",
+    "tag": "v1.7.0",
+    "digest": "71ea4ac2dc83d944755490a80748b8b76939ce1e539191afd1e221ee45d01391"
   },
   "inventory": {
     "reviewed": ["hooks/picker.tsx:renderAccountPicker", "hooks/register.ts:runCommand", "hooks/register.ts:register"],
